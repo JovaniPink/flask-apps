@@ -81,6 +81,3 @@ werkzeug==3.1.9
     #   flask
 zipp==4.1.0
     # via importlib-metadata
-
-# The following packages were excluded from the output:
-# setuptools
