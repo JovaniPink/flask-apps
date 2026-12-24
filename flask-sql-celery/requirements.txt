@@ -67,7 +67,7 @@ pluggy==1.6.0
     # via pytest
 prompt-toolkit==3.0.53
     # via click-repl
-psycopg==3.3.5
+psycopg[binary]==3.3.5
     # via -r requirements.in
 psycopg-binary==3.3.5
     # via psycopg
