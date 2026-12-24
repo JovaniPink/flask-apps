@@ -109,9 +109,11 @@ docker compose down --volumes
 ```
 
 The full CI workflow also validates [`renovate.json`](renovate.json), rejects invisible Unicode
-with [`scripts/check-hidden-unicode.py`](scripts/check-hidden-unicode.py), and verifies that the
+with [`scripts/check-hidden-unicode.py`](scripts/check-hidden-unicode.py), verifies that the
 vendored browser bundles retain only runtime assets and attribution with
-[`scripts/check-vendored-assets.py`](scripts/check-vendored-assets.py). Use an explicit HTML entity
+[`scripts/check-vendored-assets.py`](scripts/check-vendored-assets.py), and checks pinned `uv`,
+container digest, and browser Subresource Integrity contracts with
+[`scripts/check-supply-chain.py`](scripts/check-supply-chain.py). Use an explicit HTML entity
 such as `&nbsp;` when non-breaking layout is intentional. Do not restore or run the removed flag-icon
 Grunt/Yarn/Bower graph, the CoreUI tooltip Babel/Uglify graph, or the duplicate CoreUI
 Babel/Rollup/node-sass graphs. A green job for one sample is not evidence that another sample or an
@@ -145,7 +147,7 @@ Core project documentation:
 1. Work in one application scope.
 2. Update its source dependency file and compiled lock together when dependencies change.
 3. Run `./scripts/compile-python-locks.sh --check`, then run the application-specific
-   tests, dependency check, audit, container gates, and both repository-hygiene scripts.
+   tests, dependency check, audit, container gates, and all three repository-hygiene scripts.
 4. Document whether the change affects only one sample or a shared repository contract.
 5. Open a focused pull request with the exact validation evidence.
 
