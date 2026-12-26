@@ -120,3 +120,30 @@ def test_people_and_notes_crud_contract(application):
     assert deleted_person.status_code == 200
     assert deleted_person.json() == {"message": f"Person {person_id} deleted"}
     assert client.get(f"/api/people/{person_id}").status_code == 404
+
+
+def test_person_update_rejects_duplicate_full_name_collision(application):
+    client = application.test_client()
+    first = client.post("/api/people", json={"fname": "Ada", "lname": "Lovelace"})
+    second = client.post("/api/people", json={"fname": "Grace", "lname": "Hopper"})
+    assert first.status_code == 201
+    assert second.status_code == 201
+    second_id = second.json()["person_id"]
+
+    conflict = client.put(
+        f"/api/people/{second_id}",
+        json={"fname": "Ada", "lname": "Lovelace"},
+    )
+    assert conflict.status_code == 409
+
+    # Record remains unchanged after rejected collision, and self-update still succeeds.
+    unchanged = client.get(f"/api/people/{second_id}")
+    assert unchanged.status_code == 200
+    assert unchanged.json()["fname"] == "Grace"
+    assert unchanged.json()["lname"] == "Hopper"
+
+    self_update = client.put(
+        f"/api/people/{second_id}",
+        json={"fname": "Grace", "lname": "Hopper"},
+    )
+    assert self_update.status_code == 200

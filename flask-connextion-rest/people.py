@@ -105,6 +105,16 @@ def update(person_id, person):
 
     # Did we find an existing person?
     if update_person is not None:
+        target_fname = person.get("fname", update_person.fname)
+        target_lname = person.get("lname", update_person.lname)
+        conflicting_person = (
+            Person.query.filter(Person.fname == target_fname)
+            .filter(Person.lname == target_lname)
+            .filter(Person.person_id != person_id)
+            .one_or_none()
+        )
+        if conflicting_person is not None:
+            abort(409, f"Person {target_fname} {target_lname} exists already")
 
         # Apply the submitted fields to the persistent object.
         schema = PersonSchema()

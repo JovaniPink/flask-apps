@@ -72,3 +72,48 @@ def test_login_rejects_nonlocal_redirects(application, next_page):
     )
     assert response.status_code == 302
     assert response.headers["Location"] == "/"
+
+
+def test_duplicate_registration_returns_409_without_crashing(application):
+    client = application.test_client()
+
+    first = client.post(
+        "/register/",
+        data={"username": "ada", "password": "analytical-engine"},
+    )
+    assert first.status_code == 302
+
+    duplicate = client.post(
+        "/register/",
+        data={"username": "ada", "password": "other-password"},
+    )
+    assert duplicate.status_code == 409
+    assert "already registered" in duplicate.text
+
+    trimmed_duplicate = client.post(
+        "/register/",
+        data={"username": "  ada  ", "password": "other-password"},
+    )
+    assert trimmed_duplicate.status_code == 409
+    assert "already registered" in trimmed_duplicate.text
+
+    # Original credentials still work; duplicate attempts did not overwrite them.
+    login = client.post(
+        "/login/",
+        data={"username": "ada", "password": "analytical-engine"},
+    )
+    assert login.status_code == 302
+
+
+def test_whitespace_username_registration_does_not_create_user(application):
+    from app.models import User
+
+    client = application.test_client()
+
+    response = client.post(
+        "/register/",
+        data={"username": "   ", "password": "analytical-engine"},
+    )
+    assert response.status_code in (200, 400)
+    with application.app_context():
+        assert User.query.count() == 0

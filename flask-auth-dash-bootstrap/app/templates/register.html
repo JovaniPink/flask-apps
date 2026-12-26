@@ -13,5 +13,8 @@
             {{ form.password(size=32) }}<br>
         </p>
         <p>{{ form.submit() }}</p>
+        {% if error %}
+        <p class="error"><strong>Error:</strong> {{ error }}</p>
+        {% endif %}
     </form>
 {% endblock %}
