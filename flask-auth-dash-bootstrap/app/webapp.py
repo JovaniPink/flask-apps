@@ -7,6 +7,7 @@ from flask_login import current_user
 from flask_login import login_required
 from flask_login import login_user
 from flask_login import logout_user
+from sqlalchemy.exc import IntegrityError
 from urllib.parse import urlsplit
 
 from app.extensions import db
@@ -65,10 +66,45 @@ def register():
 
     form = RegistrationForm()
     if form.validate_on_submit():
-        user = User(username=form.username.data)
+        username = (form.username.data or '').strip()
+        if not username:
+            return (
+                render_template(
+                    'register.html',
+                    title='Register',
+                    form=form,
+                    error='Username is required',
+                ),
+                400,
+            )
+
+        if User.query.filter_by(username=username).first() is not None:
+            return (
+                render_template(
+                    'register.html',
+                    title='Register',
+                    form=form,
+                    error='Username is already registered',
+                ),
+                409,
+            )
+
+        user = User(username=username)
         user.set_password(form.password.data)
         db.session.add(user)
-        db.session.commit()
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            return (
+                render_template(
+                    'register.html',
+                    title='Register',
+                    form=form,
+                    error='Username is already registered',
+                ),
+                409,
+            )
 
         return redirect(url_for('main.login'))
 
